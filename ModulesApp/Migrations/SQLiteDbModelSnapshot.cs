@@ -140,6 +140,9 @@ namespace ModulesApp.Migrations
                     b.Property<string>("ProgramName")
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("ProgramStatus")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("ProgramVersion")
                         .HasColumnType("TEXT");
 
