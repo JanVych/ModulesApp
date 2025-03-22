@@ -264,9 +264,12 @@ namespace ModulesApp.Migrations
                     b.Property<long>("LongVal1")
                         .HasColumnType("INTEGER");
 
+                    b.Property<long>("LongVal2")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("NodeType")
                         .IsRequired()
-                        .HasMaxLength(13)
+                        .HasMaxLength(21)
                         .HasColumnType("TEXT");
 
                     b.Property<int>("Order")
@@ -328,6 +331,15 @@ namespace ModulesApp.Migrations
                     b.HasDiscriminator().HasValue(0);
                 });
 
+            modelBuilder.Entity("ModulesApp.Models.Dasboards.Entities.DbBasicSwitchEntity", b =>
+                {
+                    b.HasBaseType("ModulesApp.Models.Dasboards.DbDashboardEntity");
+
+                    b.ToTable("DashBoardEntity");
+
+                    b.HasDiscriminator().HasValue(2);
+                });
+
             modelBuilder.Entity("ModulesApp.Models.Dasboards.Entities.DbDataListCardEntity", b =>
                 {
                     b.HasBaseType("ModulesApp.Models.Dasboards.DbDashboardEntity");
@@ -335,6 +347,15 @@ namespace ModulesApp.Migrations
                     b.ToTable("DashBoardEntity");
 
                     b.HasDiscriminator().HasValue(1);
+                });
+
+            modelBuilder.Entity("ModulesApp.Models.ServerTasks.Nodes.DbArrayOperationNode", b =>
+                {
+                    b.HasBaseType("ModulesApp.Models.ServerTasks.DbTaskNode");
+
+                    b.ToTable("TaskNode");
+
+                    b.HasDiscriminator().HasValue("ArrayOperation");
                 });
 
             modelBuilder.Entity("ModulesApp.Models.ServerTasks.Nodes.DbConditionNode", b =>
