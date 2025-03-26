@@ -98,7 +98,7 @@
                 </MudPaper>
                 <MudSimpleTable Class="px-4 mb-2" Bordered="false" Elevation="0">
                     <tbody>
-                        @foreach (var item in _module.JsonData)
+                        @foreach (var item in _module.Data)
                         {
                             <tr>
                                 <td>@item.Key</td>
@@ -133,7 +133,7 @@
                 </MudPaper>
                 <MudSimpleTable Class="px-4 mb-2" Bordered="false" Elevation="0">
                     <tbody>
-                        @foreach (var item in _module.ModuleActions)
+                        @foreach (var item in _module.Actions)
                         {
                             <tr>
                                 <td>@item.Key</td>
@@ -187,12 +187,12 @@
     {
         if(_module is not null)
         {
-            var saveAction = _module.ModuleActions.FirstOrDefault(x => x.Key == "SetModuleName") ?? new();
+            var saveAction = _module.Actions.FirstOrDefault(x => x.Key == "SetModuleName") ?? new();
             saveAction.Key = "SetModuleName";
             saveAction.Value = _module.Name;
             saveAction.ModuleId = _module.Id;
             saveAction.Module = _module;
-            _module.ModuleActions.Add(saveAction);
+            _module.Actions.Add(saveAction);
             await _moduleService.UpdateAsync(_module);
         }
     }
