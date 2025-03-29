@@ -189,7 +189,7 @@ namespace ModulesApp.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<long>("BackgroundServiceId")
+                    b.Property<long?>("BackgroundServiceId")
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("IntervalSeconds")
@@ -198,12 +198,15 @@ namespace ModulesApp.Migrations
                     b.Property<DateTime>("LastRun")
                         .HasColumnType("TEXT");
 
-                    b.Property<long>("ModuleId")
+                    b.Property<long?>("ModuleId")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("TEXT");
+
+                    b.Property<int>("TargetType")
+                        .HasColumnType("INTEGER");
 
                     b.Property<int>("Type")
                         .HasColumnType("INTEGER");
@@ -456,15 +459,11 @@ namespace ModulesApp.Migrations
                 {
                     b.HasOne("ModulesApp.Models.BackgroundServices.DbBackgroundService", "BackgroundService")
                         .WithMany("ServerTasks")
-                        .HasForeignKey("BackgroundServiceId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("BackgroundServiceId");
 
                     b.HasOne("ModulesApp.Models.DbModule", "Module")
                         .WithMany("ServerTasks")
-                        .HasForeignKey("ModuleId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("ModuleId");
 
                     b.Navigation("BackgroundService");
 
