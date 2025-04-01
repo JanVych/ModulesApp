@@ -183,6 +183,108 @@ namespace ModulesApp.Migrations
                     b.ToTable("Module");
                 });
 
+            modelBuilder.Entity("ModulesApp.Models.ModulesPrograms.DbModuleFirmware", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("IDFId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Path")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Version")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IDFId");
+
+                    b.ToTable("ModuleFirmware");
+                });
+
+            modelBuilder.Entity("ModulesApp.Models.ModulesPrograms.DbModuleIDF", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Path")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Version")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ModuleIDF");
+                });
+
+            modelBuilder.Entity("ModulesApp.Models.ModulesPrograms.DbModuleProgram", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("FirmwareId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Path")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FirmwareId");
+
+                    b.ToTable("ModuleProgram");
+                });
+
+            modelBuilder.Entity("ModulesApp.Models.ModulesPrograms.DbModuleProgramFile", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Content")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Path")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("ProgramId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProgramId");
+
+                    b.ToTable("ModuleProgramFile");
+                });
+
             modelBuilder.Entity("ModulesApp.Models.ServerTasks.DbTask", b =>
                 {
                     b.Property<long>("Id")
@@ -371,6 +473,15 @@ namespace ModulesApp.Migrations
                     b.HasDiscriminator().HasValue(1);
                 });
 
+            modelBuilder.Entity("ModulesApp.Models.ServerTasks.Nodes.DbArithmeticOperationNode", b =>
+                {
+                    b.HasBaseType("ModulesApp.Models.ServerTasks.DbTaskNode");
+
+                    b.ToTable("TaskNode");
+
+                    b.HasDiscriminator().HasValue("ArithmeticOperation");
+                });
+
             modelBuilder.Entity("ModulesApp.Models.ServerTasks.Nodes.DbArrayOperationNode", b =>
                 {
                     b.HasBaseType("ModulesApp.Models.ServerTasks.DbTaskNode");
@@ -455,6 +566,39 @@ namespace ModulesApp.Migrations
                     b.Navigation("Module");
                 });
 
+            modelBuilder.Entity("ModulesApp.Models.ModulesPrograms.DbModuleFirmware", b =>
+                {
+                    b.HasOne("ModulesApp.Models.ModulesPrograms.DbModuleIDF", "IDF")
+                        .WithMany()
+                        .HasForeignKey("IDFId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("IDF");
+                });
+
+            modelBuilder.Entity("ModulesApp.Models.ModulesPrograms.DbModuleProgram", b =>
+                {
+                    b.HasOne("ModulesApp.Models.ModulesPrograms.DbModuleFirmware", "Firmware")
+                        .WithMany()
+                        .HasForeignKey("FirmwareId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Firmware");
+                });
+
+            modelBuilder.Entity("ModulesApp.Models.ModulesPrograms.DbModuleProgramFile", b =>
+                {
+                    b.HasOne("ModulesApp.Models.ModulesPrograms.DbModuleProgram", "Program")
+                        .WithMany("Files")
+                        .HasForeignKey("ProgramId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Program");
+                });
+
             modelBuilder.Entity("ModulesApp.Models.ServerTasks.DbTask", b =>
                 {
                     b.HasOne("ModulesApp.Models.BackgroundServices.DbBackgroundService", "BackgroundService")
@@ -517,6 +661,11 @@ namespace ModulesApp.Migrations
                     b.Navigation("Actions");
 
                     b.Navigation("ServerTasks");
+                });
+
+            modelBuilder.Entity("ModulesApp.Models.ModulesPrograms.DbModuleProgram", b =>
+                {
+                    b.Navigation("Files");
                 });
 
             modelBuilder.Entity("ModulesApp.Models.ServerTasks.DbTask", b =>
