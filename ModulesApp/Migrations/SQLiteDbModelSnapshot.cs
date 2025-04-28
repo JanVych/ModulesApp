@@ -107,14 +107,14 @@ namespace ModulesApp.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<long>("BackgroundServiceId")
+                    b.Property<long?>("BackgroundServiceId")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Key")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.Property<long>("ModuleId")
+                    b.Property<long?>("ModuleId")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Value")
@@ -294,6 +294,9 @@ namespace ModulesApp.Migrations
                     b.Property<long?>("BackgroundServiceId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<long?>("DashboardEntityId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("IntervalSeconds")
                         .HasColumnType("INTEGER");
 
@@ -316,6 +319,8 @@ namespace ModulesApp.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("BackgroundServiceId");
+
+                    b.HasIndex("DashboardEntityId");
 
                     b.HasIndex("ModuleId");
 
@@ -455,7 +460,25 @@ namespace ModulesApp.Migrations
                     b.HasDiscriminator().HasValue(0);
                 });
 
-            modelBuilder.Entity("ModulesApp.Models.Dasboards.Entities.DbBasicSwitchEntity", b =>
+            modelBuilder.Entity("ModulesApp.Models.Dasboards.Entities.DbButtonEntity", b =>
+                {
+                    b.HasBaseType("ModulesApp.Models.Dasboards.DbDashboardEntity");
+
+                    b.ToTable("DashBoardEntity");
+
+                    b.HasDiscriminator().HasValue(4);
+                });
+
+            modelBuilder.Entity("ModulesApp.Models.Dasboards.Entities.DbDataListEntity", b =>
+                {
+                    b.HasBaseType("ModulesApp.Models.Dasboards.DbDashboardEntity");
+
+                    b.ToTable("DashBoardEntity");
+
+                    b.HasDiscriminator().HasValue(1);
+                });
+
+            modelBuilder.Entity("ModulesApp.Models.Dasboards.Entities.DbSwitchEntity", b =>
                 {
                     b.HasBaseType("ModulesApp.Models.Dasboards.DbDashboardEntity");
 
@@ -464,13 +487,13 @@ namespace ModulesApp.Migrations
                     b.HasDiscriminator().HasValue(2);
                 });
 
-            modelBuilder.Entity("ModulesApp.Models.Dasboards.Entities.DbDataListCardEntity", b =>
+            modelBuilder.Entity("ModulesApp.Models.Dasboards.Entities.DbTemperaturesListEntity", b =>
                 {
                     b.HasBaseType("ModulesApp.Models.Dasboards.DbDashboardEntity");
 
                     b.ToTable("DashBoardEntity");
 
-                    b.HasDiscriminator().HasValue(1);
+                    b.HasDiscriminator().HasValue(3);
                 });
 
             modelBuilder.Entity("ModulesApp.Models.ServerTasks.Nodes.DbArithmeticOperationNode", b =>
@@ -551,15 +574,11 @@ namespace ModulesApp.Migrations
                 {
                     b.HasOne("ModulesApp.Models.BackgroundServices.DbBackgroundService", "BackgroundService")
                         .WithMany("Actions")
-                        .HasForeignKey("BackgroundServiceId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("BackgroundServiceId");
 
                     b.HasOne("ModulesApp.Models.DbModule", "Module")
                         .WithMany("Actions")
-                        .HasForeignKey("ModuleId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("ModuleId");
 
                     b.Navigation("BackgroundService");
 
@@ -605,11 +624,17 @@ namespace ModulesApp.Migrations
                         .WithMany("ServerTasks")
                         .HasForeignKey("BackgroundServiceId");
 
+                    b.HasOne("ModulesApp.Models.Dasboards.DbDashboardEntity", "DashboardEntity")
+                        .WithMany("ServerTasks")
+                        .HasForeignKey("DashboardEntityId");
+
                     b.HasOne("ModulesApp.Models.DbModule", "Module")
                         .WithMany("ServerTasks")
                         .HasForeignKey("ModuleId");
 
                     b.Navigation("BackgroundService");
+
+                    b.Navigation("DashboardEntity");
 
                     b.Navigation("Module");
                 });
@@ -654,6 +679,11 @@ namespace ModulesApp.Migrations
             modelBuilder.Entity("ModulesApp.Models.Dasboards.DbDashboard", b =>
                 {
                     b.Navigation("Entities");
+                });
+
+            modelBuilder.Entity("ModulesApp.Models.Dasboards.DbDashboardEntity", b =>
+                {
+                    b.Navigation("ServerTasks");
                 });
 
             modelBuilder.Entity("ModulesApp.Models.DbModule", b =>

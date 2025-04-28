@@ -32,15 +32,14 @@ else
     <MudCard Style="width: 300px; min-height: 110px">
         @if (!string.IsNullOrEmpty(Entity.Name))
         {
-            <MudCardHeader>
-                <CardHeaderContent>
-                    <MudText Typo="Typo.h4">@Entity?.Name</MudText>
-                </CardHeaderContent>
-            </MudCardHeader>
         }
         <MudCardContent>
             <MudStack Row="false">
-                <MudText Typo="Typo.h5" Color="Color.Primary">@Entity.Title</MudText>
+                @if(!string.IsNullOrEmpty(Entity.Name))
+                {
+                    <MudText Typo="Typo.h4" Color="Color.Primary">@Entity.Name</MudText>
+                }
+                <MudText Typo="Typo.h6" >@Entity.Title</MudText>
                 <MudText Typo="Typo.h6">@Entity.Value</MudText>
             </MudStack>
         </MudCardContent>
