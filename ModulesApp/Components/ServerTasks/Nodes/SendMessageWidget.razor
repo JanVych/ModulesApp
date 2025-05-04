@@ -2,7 +2,7 @@
 @using ModulesApp.Models.ServerTasks
 @using MudBlazor
 
-<NodeWidget Node="Node"
+<TaskNodeWidget Node="Node"
             Header="Send-Message"
             MainColor="var(--send-message-node-color)">
 
@@ -12,9 +12,9 @@
                Variant="Variant.Outlined"
                Label="Target"
                Margin="Margin.Dense">
-        <MudSelectItem Value="@ToLong(TargetType.Module)">@TargetType.Module</MudSelectItem>
-        <MudSelectItem Value="@ToLong(TargetType.Service)">@TargetType.Service</MudSelectItem>
-        <MudSelectItem Value="@ToLong(TargetType.DashboardEntity)">@TargetType.DashboardEntity</MudSelectItem>
+        <MudSelectItem Value="(long)TargetType.Module">@TargetType.Module</MudSelectItem>
+        <MudSelectItem Value="(long)TargetType.Service">@TargetType.Service</MudSelectItem>
+        <MudSelectItem Value="(long)TargetType.DashboardEntity">@TargetType.DashboardEntity</MudSelectItem>
     </MudSelect>
 
     @if (Node.LongVal2 == (long)TargetType.Module && Node.Modules != null)
@@ -66,7 +66,7 @@
         @Node.InputType input
     </MudSwitch>
 
-</NodeWidget>
+</TaskNodeWidget>
 
 @code
 {
@@ -91,11 +91,6 @@
             Node.LongVal1 = Node.Entities.FirstOrDefault()?.Id ?? 0;
         }
         Node.LongVal2 = type;
-    }
-
-    private long ToLong(TargetType value)
-    {
-        return (long)value;
     }
 
     private void SwitchInputType(bool inputType)
