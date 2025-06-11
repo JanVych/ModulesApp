@@ -215,11 +215,19 @@ namespace ModulesApp.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("ConfigurationData")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("CronExpression")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("Data")
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("MessageData")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
