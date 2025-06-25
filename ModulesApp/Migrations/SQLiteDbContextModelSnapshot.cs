@@ -526,7 +526,7 @@ namespace ModulesApp.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<bool>("SourceData")
+                    b.Property<int>("SourceDataType")
                         .HasColumnType("INTEGER");
 
                     b.Property<bool>("SourceInput")
@@ -538,7 +538,7 @@ namespace ModulesApp.Migrations
                     b.Property<int>("SourcePositionAlignment")
                         .HasColumnType("INTEGER");
 
-                    b.Property<bool>("TargetData")
+                    b.Property<int>("TargetDataType")
                         .HasColumnType("INTEGER");
 
                     b.Property<bool>("TargetInput")
