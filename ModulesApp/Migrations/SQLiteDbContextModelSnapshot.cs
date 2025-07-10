@@ -332,6 +332,9 @@ namespace ModulesApp.Migrations
                     b.Property<string>("Chip")
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("CommInterval")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Data")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -368,7 +371,10 @@ namespace ModulesApp.Migrations
                     b.Property<string>("ProgramVersion")
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("WifiCurrent")
+                    b.Property<string>("WifiPassword")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("WifiSsid")
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
