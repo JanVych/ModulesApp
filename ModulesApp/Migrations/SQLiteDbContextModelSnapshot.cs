@@ -574,7 +574,13 @@ namespace ModulesApp.Migrations
                     b.Property<bool>("BoolVal1")
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool>("BoolVal2")
+                        .HasColumnType("INTEGER");
+
                     b.Property<double>("DoubleVal1")
+                        .HasColumnType("REAL");
+
+                    b.Property<double>("DoubleVal2")
                         .HasColumnType("REAL");
 
                     b.Property<int>("InputType")
