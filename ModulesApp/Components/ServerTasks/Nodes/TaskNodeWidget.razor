@@ -6,10 +6,11 @@
 @using MudBlazor
 
 <div class="node">
+
     <div class="node-header" style="@GetBackgroundStyle()">
-        <MudIcon Icon="@TaskNode.GetNodeIconString(Node.Type)"/>
+        <MudIcon Icon="@TaskNode.GetNodeIconString(Node.Type)" />
         <span class="node-header-text">@Header</span>
-        @if(Node.ShowIdentifier)
+        @if (Node.ShowIdentifier)
         {
             <span class="node-header-text">Id: @Node.Order</span>
         }
@@ -23,7 +24,7 @@
     {
         if (port.Input && port.PositionAlignment == PortPositionAlignment.Top)
         {
-            <PortRenderer @key="port" Port="port" Class="diagram-port in first" Style="@GetPortStyle(port.DataType)" />
+            <PortRenderer @key="port" Port="port" Class="diagram-port in top" Style="@GetPortStyle(port.DataType)" />
             <div class="port-text port-input port-top">@GetPortSymbol(port.DataType)</div>
         }
 
@@ -35,7 +36,7 @@
 
         else if (port.Input && port.PositionAlignment == PortPositionAlignment.Bottom)
         {
-            <PortRenderer @key="port" Port="port" Class="diagram-port in second" Style="@GetPortStyle(port.DataType)" />
+            <PortRenderer @key="port" Port="port" Class="diagram-port in bottom" Style="@GetPortStyle(port.DataType)" />
             <div class="port-text port-input port-bottom">@GetPortSymbol(port.DataType)</div>
         }
 
@@ -47,13 +48,13 @@
 
         else if (!port.Input && port.PositionAlignment == PortPositionAlignment.Top)
         {
-            <PortRenderer @key="port" Port="port" Class="diagram-port out first" Style="@GetPortStyle(port.DataType)" />
+            <PortRenderer @key="port" Port="port" Class="diagram-port out top" Style="@GetPortStyle(port.DataType)" />
             <div class="port-text port-output port-top">@GetPortSymbol(port.DataType)</div>
         }
 
         else if (!port.Input && port.PositionAlignment == PortPositionAlignment.Bottom)
         {
-            <PortRenderer @key="port" Port="port" Class="diagram-port out second" Style="@GetPortStyle(port.DataType)" />
+            <PortRenderer @key="port" Port="port" Class="diagram-port out bottom" Style="@GetPortStyle(port.DataType)" />
             <div class="port-text port-output port-bottom">@GetPortSymbol(port.DataType)</div>
         }
     }
@@ -61,14 +62,16 @@
 
 @code 
 {
-    [Parameter]
+    [Parameter, EditorRequired]
     public TaskNode Node { get; set; } = null!;
 
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
-    [Parameter]
+    [Parameter, EditorRequired]
     public string Header { get; set; } = string.Empty;
+
+    public bool _hasContent => ChildContent != null;
 
     private string _mainColor => TaskNode.GetNodeColorString(Node.Type);
 
