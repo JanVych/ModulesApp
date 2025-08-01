@@ -388,8 +388,9 @@ namespace ModulesApp.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<long>("IDFId")
-                        .HasColumnType("INTEGER");
+                    b.Property<string>("IdfVersion")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -404,33 +405,8 @@ namespace ModulesApp.Migrations
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("IDFId");
 
                     b.ToTable("ModuleFirmware");
-                });
-
-            modelBuilder.Entity("ModulesApp.Models.ModulesPrograms.DbModuleIDF", b =>
-                {
-                    b.Property<long>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("Path")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("Version")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("ModuleIDF");
                 });
 
             modelBuilder.Entity("ModulesApp.Models.ModulesPrograms.DbModuleProgram", b =>
@@ -726,6 +702,15 @@ namespace ModulesApp.Migrations
                     b.HasDiscriminator().HasValue(10);
                 });
 
+            modelBuilder.Entity("ModulesApp.Models.ServerTasks.Nodes.DbBranchNode", b =>
+                {
+                    b.HasBaseType("ModulesApp.Models.ServerTasks.DbTaskNode");
+
+                    b.ToTable("TaskNode");
+
+                    b.HasDiscriminator().HasValue(12);
+                });
+
             modelBuilder.Entity("ModulesApp.Models.ServerTasks.Nodes.DbConditionNode", b =>
                 {
                     b.HasBaseType("ModulesApp.Models.ServerTasks.DbTaskNode");
@@ -873,17 +858,6 @@ namespace ModulesApp.Migrations
                     b.Navigation("BackgroundService");
 
                     b.Navigation("Module");
-                });
-
-            modelBuilder.Entity("ModulesApp.Models.ModulesPrograms.DbModuleFirmware", b =>
-                {
-                    b.HasOne("ModulesApp.Models.ModulesPrograms.DbModuleIDF", "IDF")
-                        .WithMany()
-                        .HasForeignKey("IDFId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("IDF");
                 });
 
             modelBuilder.Entity("ModulesApp.Models.ModulesPrograms.DbModuleProgram", b =>
