@@ -60,7 +60,8 @@ namespace ModulesApp.Migrations
                     CronExpression = table.Column<string>(type: "TEXT", nullable: false),
                     Type = table.Column<int>(type: "INTEGER", nullable: false),
                     Status = table.Column<int>(type: "INTEGER", nullable: false),
-                    Data = table.Column<string>(type: "TEXT", nullable: false)
+                    ConfigurationData = table.Column<string>(type: "TEXT", nullable: false),
+                    MessageData = table.Column<string>(type: "TEXT", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -97,7 +98,9 @@ namespace ModulesApp.Migrations
                     FirmwareVersion = table.Column<string>(type: "TEXT", nullable: true),
                     FlashSize = table.Column<int>(type: "INTEGER", nullable: true),
                     FreeHeap = table.Column<int>(type: "INTEGER", nullable: true),
-                    WifiCurrent = table.Column<string>(type: "TEXT", nullable: true),
+                    WifiSsid = table.Column<string>(type: "TEXT", nullable: true),
+                    WifiPassword = table.Column<string>(type: "TEXT", nullable: true),
+                    CommInterval = table.Column<int>(type: "INTEGER", nullable: false),
                     LastResponse = table.Column<DateTime>(type: "TEXT", nullable: true),
                     Data = table.Column<string>(type: "TEXT", nullable: false)
                 },
@@ -107,18 +110,19 @@ namespace ModulesApp.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "ModuleIDF",
+                name: "ModuleFirmware",
                 columns: table => new
                 {
                     Id = table.Column<long>(type: "INTEGER", nullable: false)
                         .Annotation("Sqlite:Autoincrement", true),
                     Name = table.Column<string>(type: "TEXT", nullable: false),
                     Path = table.Column<string>(type: "TEXT", nullable: false),
-                    Version = table.Column<string>(type: "TEXT", nullable: false)
+                    Version = table.Column<string>(type: "TEXT", nullable: false),
+                    IdfVersion = table.Column<string>(type: "TEXT", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_ModuleIDF", x => x.Id);
+                    table.PrimaryKey("PK_ModuleFirmware", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -236,11 +240,17 @@ namespace ModulesApp.Migrations
                     Type = table.Column<int>(type: "INTEGER", nullable: false),
                     Name = table.Column<string>(type: "TEXT", nullable: false),
                     Data = table.Column<string>(type: "TEXT", nullable: false),
-                    DashboardId = table.Column<long>(type: "INTEGER", nullable: false)
+                    DashboardId = table.Column<long>(type: "INTEGER", nullable: false),
+                    ParentEntityId = table.Column<long>(type: "INTEGER", nullable: true)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_DashBoardEntity", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_DashBoardEntity_DashBoardEntity_ParentEntityId",
+                        column: x => x.ParentEntityId,
+                        principalTable: "DashBoardEntity",
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_DashBoardEntity_Dashboard_DashboardId",
                         column: x => x.DashboardId,
@@ -267,32 +277,33 @@ namespace ModulesApp.Migrations
                         name: "FK_Action_BackgroundService_BackgroundServiceId",
                         column: x => x.BackgroundServiceId,
                         principalTable: "BackgroundService",
-                        principalColumn: "Id");
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_Action_Module_ModuleId",
                         column: x => x.ModuleId,
                         principalTable: "Module",
-                        principalColumn: "Id");
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
-                name: "ModuleFirmware",
+                name: "ModuleProgram",
                 columns: table => new
                 {
                     Id = table.Column<long>(type: "INTEGER", nullable: false)
                         .Annotation("Sqlite:Autoincrement", true),
                     Name = table.Column<string>(type: "TEXT", nullable: false),
                     Path = table.Column<string>(type: "TEXT", nullable: false),
-                    Version = table.Column<string>(type: "TEXT", nullable: false),
-                    IDFId = table.Column<long>(type: "INTEGER", nullable: false)
+                    FirmwareId = table.Column<long>(type: "INTEGER", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_ModuleFirmware", x => x.Id);
+                    table.PrimaryKey("PK_ModuleProgram", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_ModuleFirmware_ModuleIDF_IDFId",
-                        column: x => x.IDFId,
-                        principalTable: "ModuleIDF",
+                        name: "FK_ModuleProgram_ModuleFirmware_FirmwareId",
+                        column: x => x.FirmwareId,
+                        principalTable: "ModuleFirmware",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -319,71 +330,20 @@ namespace ModulesApp.Migrations
                         name: "FK_Task_BackgroundService_BackgroundServiceId",
                         column: x => x.BackgroundServiceId,
                         principalTable: "BackgroundService",
-                        principalColumn: "Id");
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.SetNull);
                     table.ForeignKey(
                         name: "FK_Task_DashBoardEntity_DashboardEntityId",
                         column: x => x.DashboardEntityId,
                         principalTable: "DashBoardEntity",
-                        principalColumn: "Id");
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.SetNull);
                     table.ForeignKey(
                         name: "FK_Task_Module_ModuleId",
                         column: x => x.ModuleId,
                         principalTable: "Module",
-                        principalColumn: "Id");
-                });
-
-            migrationBuilder.CreateTable(
-                name: "ModuleProgram",
-                columns: table => new
-                {
-                    Id = table.Column<long>(type: "INTEGER", nullable: false)
-                        .Annotation("Sqlite:Autoincrement", true),
-                    Name = table.Column<string>(type: "TEXT", nullable: false),
-                    Path = table.Column<string>(type: "TEXT", nullable: false),
-                    FirmwareId = table.Column<long>(type: "INTEGER", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_ModuleProgram", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_ModuleProgram_ModuleFirmware_FirmwareId",
-                        column: x => x.FirmwareId,
-                        principalTable: "ModuleFirmware",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "TaskNode",
-                columns: table => new
-                {
-                    Id = table.Column<long>(type: "INTEGER", nullable: false)
-                        .Annotation("Sqlite:Autoincrement", true),
-                    Type = table.Column<int>(type: "INTEGER", nullable: false),
-                    SubType = table.Column<int>(type: "INTEGER", nullable: false),
-                    InputType = table.Column<int>(type: "INTEGER", nullable: false),
-                    StringVal1 = table.Column<string>(type: "TEXT", nullable: false),
-                    StringVal2 = table.Column<string>(type: "TEXT", nullable: false),
-                    StringVal3 = table.Column<string>(type: "TEXT", nullable: false),
-                    DoubleVal1 = table.Column<double>(type: "REAL", nullable: false),
-                    LongVal1 = table.Column<long>(type: "INTEGER", nullable: false),
-                    LongVal2 = table.Column<long>(type: "INTEGER", nullable: false),
-                    LongVal3 = table.Column<long>(type: "INTEGER", nullable: false),
-                    BoolVal1 = table.Column<bool>(type: "INTEGER", nullable: false),
-                    PositionX = table.Column<double>(type: "REAL", nullable: false),
-                    PositionY = table.Column<double>(type: "REAL", nullable: false),
-                    Order = table.Column<int>(type: "INTEGER", nullable: false),
-                    TaskId = table.Column<long>(type: "INTEGER", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_TaskNode", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_TaskNode_Task_TaskId",
-                        column: x => x.TaskId,
-                        principalTable: "Task",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.SetNull);
                 });
 
             migrationBuilder.CreateTable(
@@ -409,6 +369,41 @@ namespace ModulesApp.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "TaskNode",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "INTEGER", nullable: false)
+                        .Annotation("Sqlite:Autoincrement", true),
+                    Type = table.Column<int>(type: "INTEGER", nullable: false),
+                    SubType = table.Column<int>(type: "INTEGER", nullable: false),
+                    InputType = table.Column<int>(type: "INTEGER", nullable: false),
+                    StringVal1 = table.Column<string>(type: "TEXT", nullable: false),
+                    StringVal2 = table.Column<string>(type: "TEXT", nullable: false),
+                    StringVal3 = table.Column<string>(type: "TEXT", nullable: false),
+                    DoubleVal1 = table.Column<double>(type: "REAL", nullable: false),
+                    DoubleVal2 = table.Column<double>(type: "REAL", nullable: false),
+                    LongVal1 = table.Column<long>(type: "INTEGER", nullable: false),
+                    LongVal2 = table.Column<long>(type: "INTEGER", nullable: false),
+                    LongVal3 = table.Column<long>(type: "INTEGER", nullable: false),
+                    BoolVal1 = table.Column<bool>(type: "INTEGER", nullable: false),
+                    BoolVal2 = table.Column<bool>(type: "INTEGER", nullable: false),
+                    PositionX = table.Column<double>(type: "REAL", nullable: false),
+                    PositionY = table.Column<double>(type: "REAL", nullable: false),
+                    Order = table.Column<int>(type: "INTEGER", nullable: false),
+                    TaskId = table.Column<long>(type: "INTEGER", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_TaskNode", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_TaskNode_Task_TaskId",
+                        column: x => x.TaskId,
+                        principalTable: "Task",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "TaskLink",
                 columns: table => new
                 {
@@ -418,10 +413,10 @@ namespace ModulesApp.Migrations
                     TargetNodeId = table.Column<long>(type: "INTEGER", nullable: false),
                     SourcePositionAlignment = table.Column<int>(type: "INTEGER", nullable: false),
                     SourceInput = table.Column<bool>(type: "INTEGER", nullable: false),
-                    SourceData = table.Column<bool>(type: "INTEGER", nullable: false),
+                    SourceDataType = table.Column<int>(type: "INTEGER", nullable: false),
                     TargetPositionAlignment = table.Column<int>(type: "INTEGER", nullable: false),
                     TargetInput = table.Column<bool>(type: "INTEGER", nullable: false),
-                    TargetData = table.Column<bool>(type: "INTEGER", nullable: false)
+                    TargetDataType = table.Column<int>(type: "INTEGER", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -493,9 +488,9 @@ namespace ModulesApp.Migrations
                 column: "DashboardId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_ModuleFirmware_IDFId",
-                table: "ModuleFirmware",
-                column: "IDFId");
+                name: "IX_DashBoardEntity_ParentEntityId",
+                table: "DashBoardEntity",
+                column: "ParentEntityId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_ModuleProgram_FirmwareId",
@@ -582,9 +577,6 @@ namespace ModulesApp.Migrations
 
             migrationBuilder.DropTable(
                 name: "Task");
-
-            migrationBuilder.DropTable(
-                name: "ModuleIDF");
 
             migrationBuilder.DropTable(
                 name: "BackgroundService");
