@@ -47,10 +47,9 @@
 }
 else
 {
-    <MudPaper Width="400px" Height="316px" Class="pa-3">
+    <MudPaper Class="pa-3 chart-container">
         <ApexChart @ref="_chart"
-            TItem="DbLineChartEntity.SeriesData"
-                   Width="376"
+                   TItem="DbLineChartEntity.SeriesData"
                    Height="292"
                    Title="@Entity.Title"
                    Options="_chartOptions">
@@ -61,10 +60,24 @@ else
                                  Name="@serie.Name"
                                  SeriesType="SeriesType.Line"
                                  XValue="e => e.ValueX"
-                                 YValue="e=> e.ValueY" />
+                                 YValue="e => e.ValueY" />
             }
         </ApexChart>
     </MudPaper>
+
+
+    <style>
+        .chart-container {
+            width: 100%;
+            max-width: 800px;
+            min-height: 316px;
+            max-height: 316px;
+        }
+            .chart-container .apexcharts-canvas {
+                width: 100% !important;
+            }
+
+    </style>
 }
 
 @code
@@ -117,6 +130,7 @@ else
                 {
                     FontSize = "24px",
                     FontWeight = "400",
+                    Color = "var(--mud-palette-primary)"
 
                 }
             },
@@ -143,6 +157,7 @@ else
                 Show = true,
                 Position = LegendPosition.Bottom,
                 HorizontalAlign = ApexCharts.Align.Center,
+                Floating = false,
                 Markers = new LegendMarkers
                 {
                     StrokeWidth = 0,
