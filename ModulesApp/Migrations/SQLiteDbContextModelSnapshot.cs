@@ -461,6 +461,31 @@ namespace ModulesApp.Migrations
                     b.ToTable("ModuleProgramFile");
                 });
 
+            modelBuilder.Entity("ModulesApp.Models.ServerTasks.DbGlobalValue", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Group")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Value")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("GlobalValue");
+                });
+
             modelBuilder.Entity("ModulesApp.Models.ServerTasks.DbTask", b =>
                 {
                     b.Property<long>("Id")
@@ -613,6 +638,15 @@ namespace ModulesApp.Migrations
                     b.UseTphMappingStrategy();
                 });
 
+            modelBuilder.Entity("ModulesApp.Models.Dasboards.Entities.DbAccumulationTankEntity", b =>
+                {
+                    b.HasBaseType("ModulesApp.Models.Dasboards.DbDashboardEntity");
+
+                    b.ToTable("DashBoardEntity");
+
+                    b.HasDiscriminator().HasValue(9);
+                });
+
             modelBuilder.Entity("ModulesApp.Models.Dasboards.Entities.DbButtonEntity", b =>
                 {
                     b.HasBaseType("ModulesApp.Models.Dasboards.DbDashboardEntity");
@@ -649,13 +683,22 @@ namespace ModulesApp.Migrations
                     b.HasDiscriminator().HasValue(0);
                 });
 
-            modelBuilder.Entity("ModulesApp.Models.Dasboards.Entities.DbLineChartEntity", b =>
+            modelBuilder.Entity("ModulesApp.Models.Dasboards.Entities.DbLineChart24hEntity", b =>
                 {
                     b.HasBaseType("ModulesApp.Models.Dasboards.DbDashboardEntity");
 
                     b.ToTable("DashBoardEntity");
 
-                    b.HasDiscriminator().HasValue(6);
+                    b.HasDiscriminator().HasValue(8);
+                });
+
+            modelBuilder.Entity("ModulesApp.Models.Dasboards.Entities.DbRoomsTempEntity", b =>
+                {
+                    b.HasBaseType("ModulesApp.Models.Dasboards.DbDashboardEntity");
+
+                    b.ToTable("DashBoardEntity");
+
+                    b.HasDiscriminator().HasValue(7);
                 });
 
             modelBuilder.Entity("ModulesApp.Models.Dasboards.Entities.DbSwitchEntity", b =>
@@ -667,13 +710,13 @@ namespace ModulesApp.Migrations
                     b.HasDiscriminator().HasValue(1);
                 });
 
-            modelBuilder.Entity("ModulesApp.Models.Dasboards.Entities.DbTemperaturesListEntity", b =>
+            modelBuilder.Entity("ModulesApp.Models.Dasboards.Entities.DbToggleGroupEntity", b =>
                 {
                     b.HasBaseType("ModulesApp.Models.Dasboards.DbDashboardEntity");
 
                     b.ToTable("DashBoardEntity");
 
-                    b.HasDiscriminator().HasValue(7);
+                    b.HasDiscriminator().HasValue(10);
                 });
 
             modelBuilder.Entity("ModulesApp.Models.Dasboards.Entities.DbValueSetterEntity", b =>
