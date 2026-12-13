@@ -3,6 +3,7 @@ using ModulesApp.Models;
 using ModulesApp.Services;
 using ModulesApp.Services.Data;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace ModulesApp.Controllers;
 
@@ -41,7 +42,7 @@ public class ModulesController : ControllerBase
     public async Task<IActionResult> PostJson([FromBody] JsonElement data)
     {
         Console.WriteLine("POST JSON");
-        Console.WriteLine(data.ToString());
+        Console.WriteLine(MaskPassword(data.ToString()));
 
         var module = ProcessJsonData(data);
         if (module != null)
@@ -93,8 +94,14 @@ public class ModulesController : ControllerBase
             response = JsonSerializer.Serialize(jsonData);
         }
         // send actions from server
-        Console.WriteLine(response);
+        Console.WriteLine(MaskPassword(response));
         return response;
+    }
+
+    // for logging only, hides the values of WifiPassword and SetWifiPassword
+    private static string MaskPassword(string json)
+    {
+        return Regex.Replace(json, """("\w*WifiPassword"\s*:\s*)("(?:[^"\\]|\\.)*"|[^\s,}]+)""", "$1\"***\"", RegexOptions.IgnoreCase);
     }
 
     private string? RegisterNewModule(DbModule module)
