@@ -7,6 +7,9 @@
 **/programs/
 **/firmware/
 appsettings.Production.json
+*.db
+*.db-shm
+*.db-wal
 
 # User-specific files
 *.rsuser
