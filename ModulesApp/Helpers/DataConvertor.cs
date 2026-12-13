@@ -1,4 +1,5 @@
-﻿using System.Text.Json;
+﻿using System.Globalization;
+using System.Text.Json;
 
 namespace ModulesApp.Helpers;
 
@@ -124,6 +125,29 @@ public class DataConvertor
             return parsedValue;
         }
         return default;
+    }
+
+    // only real numbers, strings and booleans are not accepted
+    public static bool TryToNumber(object? value, out double result)
+    {
+        result = value switch
+        {
+            JsonElement { ValueKind: JsonValueKind.Number } json => json.GetDouble(),
+            double d => d,
+            // through text, a direct cast would turn 25.3f into 25.299999237060547
+            float f => double.Parse(f.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture),
+            decimal m => (double)m,
+            int i => i,
+            long l => l,
+            short s => s,
+            ushort us => us,
+            uint ui => ui,
+            ulong ul => ul,
+            byte b => b,
+            sbyte sb => sb,
+            _ => double.NaN
+        };
+        return double.IsFinite(result);
     }
 
     public static int ToInt32(object? value)

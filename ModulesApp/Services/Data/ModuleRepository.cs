@@ -11,10 +11,13 @@ public class ModuleRepository
 
     private readonly NotifyService _notifyService;
 
-    public ModuleRepository(IDbContextFactory<AppDbContext> dbContextFactory, NotifyService notifyService)
+    private readonly HistoryRepository _historyRepository;
+
+    public ModuleRepository(IDbContextFactory<AppDbContext> dbContextFactory, NotifyService notifyService, HistoryRepository historyRepository)
     {
         _dbContextFactory = dbContextFactory;
         _notifyService = notifyService;
+        _historyRepository = historyRepository;
     }
 
     private int SaveChanges(AppDbContext context)
@@ -53,15 +56,9 @@ public class ModuleRepository
         await SaveChangesAsync(context);
     }
 
-    public void Delete(DbModule module)
-    {
-        using var context = _dbContextFactory.CreateDbContext();
-        context.Modules.Remove(module);
-        SaveChanges(context);
-    }
-
     public async Task DeleteAsync(DbModule module)
     {
+        await _historyRepository.DeleteModuleRecordsAsync(module.Id);
         using var context = await _dbContextFactory.CreateDbContextAsync();
         context.Modules.Remove(module);
         await SaveChangesAsync(context);

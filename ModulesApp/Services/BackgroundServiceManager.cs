@@ -96,8 +96,9 @@ public class BackgroundServiceManager
 
     public async Task DeleteServiceAsync(DbBackgroundService service)
     {
-        await DeleteServiceFromSchedulerAsync(service);
+        // unschedule only after the delete succeeds, otherwise an active service would stop running
         await _backgroundService.DeleteAsync(service);
+        await DeleteServiceFromSchedulerAsync(service);
     }
 
     public async Task UpdateServiceAsync(DbBackgroundService service)

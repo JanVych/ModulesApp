@@ -35,6 +35,7 @@ public abstract class BackgroundService: IJob
 
                 service.MessageData = MessageData;
                 await _context.BackgroundServiceRepository.UpdateFromBackgroundServiceAsync(service);
+                await _context.HistoryRepository.RecordBackgroundServiceAsync(service.Id, MessageData);
                 await _context.ServerTaskRepository.ExecuteTasksAsync(_context ,service);
             }
         }

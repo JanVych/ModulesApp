@@ -228,8 +228,12 @@ else
         _navigationManager.NavigateTo("/modules");
     }
 
-    private string GenerateValueTypeText(object value)
+    private string GenerateValueTypeText(object? value)
     {
+        if (value == null)
+        {
+            return "null";
+        }
         if (value is JsonElement jsonElement)
         {
             return jsonElement.ValueKind.ToString();

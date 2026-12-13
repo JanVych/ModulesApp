@@ -11,10 +11,13 @@ public class BackgroundServiceRepository
 
     private readonly NotifyService _notifyService;
 
-    public BackgroundServiceRepository(IDbContextFactory<AppDbContext> dbContextFactory, NotifyService notifyService)
+    private readonly HistoryRepository _historyRepository;
+
+    public BackgroundServiceRepository(IDbContextFactory<AppDbContext> dbContextFactory, NotifyService notifyService, HistoryRepository historyRepository)
     {
         _dbContextFactory = dbContextFactory;
         _notifyService = notifyService;
+        _historyRepository = historyRepository;
     }
 
     private async Task SaveChangesAsync(AppDbContext context)
@@ -101,6 +104,7 @@ public class BackgroundServiceRepository
 
     public async Task DeleteAsync(DbBackgroundService service)
     {
+        await _historyRepository.DeleteBackgroundServiceRecordsAsync(service.Id);
         using var context = await _dbContextFactory.CreateDbContextAsync();
         context.BackgroundServices.Remove(service);
         await SaveChangesAsync(context);
