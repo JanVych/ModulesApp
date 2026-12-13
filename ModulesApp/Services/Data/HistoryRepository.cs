@@ -3,11 +3,14 @@ using ModulesApp.Data;
 using ModulesApp.Helpers;
 using ModulesApp.Models.History;
 using Npgsql;
+using System.Linq.Expressions;
 
 namespace ModulesApp.Services.Data;
 
 public class HistoryRepository
 {
+    // 7 days of 1 min buckets = at most 10 080 records of one key
+    private const int _deleteBatchDays = 7;
     // larger values are sensor errors, they could overflow Sum and fail the upsert for all keys
     private const double _maxValue = 1e15;
 
@@ -105,5 +108,49 @@ public class HistoryRepository
             new NpgsqlParameter("mins", records.Select(x => x.Min).ToArray()),
             new NpgsqlParameter("maxs", records.Select(x => x.Max).ToArray()),
             new NpgsqlParameter("lasts", records.Select(x => x.Last).ToArray()));
+    }
+
+    public async Task<int> DeleteExpiredRecordsAsync(CancellationToken token)
+    {
+        await using var context = await _dbContextFactory.CreateDbContextAsync(token);
+        var settingsList = await context.HistorySettings
+            .AsNoTracking()
+            .Where(x => x.RetentionDays != null)
+            .Select(x => new { x.Id, x.RetentionDays })
+            .ToListAsync(token);
+
+        var deleted = 0;
+        foreach (var settings in settingsList)
+        {
+            // an error in one source must not stop the cleanup of the others
+            try
+            {
+                var cutoff = DateTime.UtcNow.AddDays(-settings.RetentionDays!.Value);
+                deleted += await DeleteInBatchesAsync(context, x => x.HistorySettingsId == settings.Id, cutoff, token);
+            }
+            catch (Exception ex) when (!token.IsCancellationRequested)
+            {
+                Console.WriteLine($"History retention error, settings id: {settings.Id}. {ex.Message}");
+            }
+        }
+        return deleted;
+    }
+
+    // Deletes records older than the cutoff in batches, so a large delete does not hit the command timeout.
+    // Each batch is one key and a time range, which is a plain range scan on the primary key.
+    private static async Task<int> DeleteInBatchesAsync(AppDbContext context, Expression<Func<DbHistoryKey, bool>> keyFilter, DateTime cutoff, CancellationToken token = default)
+    {
+        var keyIds = await context.HistoryKeys.Where(keyFilter).Select(x => x.Id).ToListAsync(token);
+        var deleted = 0;
+        foreach (var keyId in keyIds)
+        {
+            var records = context.HistoryRecords.Where(x => x.HistoryKeyId == keyId && x.BucketStart < cutoff);
+            while (await records.MinAsync(x => (DateTime?)x.BucketStart, token) is DateTime oldest)
+            {
+                var batchEnd = oldest.AddDays(_deleteBatchDays);
+                deleted += await records.Where(x => x.BucketStart < batchEnd).ExecuteDeleteAsync(token);
+            }
+        }
+        return deleted;
     }
 }
