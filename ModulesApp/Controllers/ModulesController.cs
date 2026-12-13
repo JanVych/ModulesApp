@@ -3,7 +3,6 @@ using ModulesApp.Models;
 using ModulesApp.Services;
 using ModulesApp.Services.Data;
 using System.Text.Json;
-using System.Text.Json.Serialization;
 
 namespace ModulesApp.Controllers;
 
@@ -79,6 +78,7 @@ public class ModulesController : ControllerBase
         module.LastResponse = DateTime.UtcNow;
         // update module status
         _moduleService.Update(module);
+        await _serverContextService.HistoryRepository.RecordModuleAsync(module.Id, module.Data);
 
         // process actions from module
         await _serverTasksService.ExecuteTasksAsync(_serverContextService, module);

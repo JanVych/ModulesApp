@@ -64,6 +64,7 @@ public class Program
         builder.Services.AddScoped<BackgroundServiceRepository>();
         builder.Services.AddScoped<ModuleProgramRepository>();
         builder.Services.AddScoped<UserSettingsRepository>();
+        builder.Services.AddScoped<HistoryRepository>();
 
         builder.Services.AddScoped<ContextService>();
 
