@@ -11,11 +11,13 @@ public class ContextService
     public readonly BackgroundServiceRepository BackgroundServiceRepository;
     public readonly ServerTaskRepository ServerTaskRepository;
     public readonly UserSettingsRepository UserSettingsRepository;
+    public readonly HistoryRepository HistoryRepository;
 
 
     public ContextService(ModuleRepository moduleService, DashboardRepository dashboardService, 
         ActionRepository moduleActionService, BackgroundServiceRepository backgroundServiceService, 
-        ServerTaskRepository serverTaskService, UserSettingsRepository userSettingsService)
+        ServerTaskRepository serverTaskService, UserSettingsRepository userSettingsService,
+        HistoryRepository historyRepository)
     {
         ModuleRepository = moduleService;
         DashboardRepository = dashboardService;
@@ -23,6 +25,7 @@ public class ContextService
         BackgroundServiceRepository = backgroundServiceService;
         ServerTaskRepository = serverTaskService;
         UserSettingsRepository = userSettingsService;
+        HistoryRepository = historyRepository;
     }
 
     public async Task DashboardEntityUserTriggerAsync(DbDashboardEntity entity, string? key=null, object? value=null)

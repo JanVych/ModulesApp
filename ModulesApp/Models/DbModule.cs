@@ -1,4 +1,5 @@
 ﻿using ModulesApp.Models.ServerTasks;
+using ModulesApp.Models.History;
 using MudBlazor;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -40,9 +41,10 @@ public class DbModule
     public DateTime? LastResponse { get; set; }
 
     [JsonExtensionData]
-    public Dictionary<string, object> Data { get; set; } = [];
+    public Dictionary<string, object?> Data { get; set; } = [];
     public ICollection<DbAction> Actions { get; set; } = [];
     public ICollection<DbTask> ServerTasks { get; set; } = [];
+    public DbHistorySettings? HistorySettings { get; set; }
 
     public override string ToString() => Name;
 

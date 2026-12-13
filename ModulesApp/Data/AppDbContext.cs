@@ -4,6 +4,7 @@ using ModulesApp.Models;
 using ModulesApp.Models.BackgroundServices;
 using ModulesApp.Models.Dasboards;
 using ModulesApp.Models.Dasboards.Entities;
+using ModulesApp.Models.History;
 using ModulesApp.Models.ModulesPrograms;
 using ModulesApp.Models.ServerTasks;
 using ModulesApp.Models.ServerTasks.Nodes;
@@ -34,6 +35,10 @@ public class AppDbContext(DbContextOptions options) : IdentityDbContext(options)
 
     public DbSet<DbGlobalValue> GlobalValues { get; set; }
     public DbSet<DbUserSettings> UserSettings { get; set; }
+
+    public DbSet<DbHistorySettings> HistorySettings { get; set; }
+    public DbSet<DbHistoryKey> HistoryKeys { get; set; }
+    public DbSet<DbHistoryRecord> HistoryRecords { get; set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -127,7 +132,7 @@ public class AppDbContext(DbContextOptions options) : IdentityDbContext(options)
             .Property(p => p.Data)
             .HasConversion(
                 v => JsonSerializer.Serialize(v, SerializerOptions),
-                v => JsonSerializer.Deserialize<Dictionary<string, object>>(v, SerializerOptions) ?? new Dictionary<string, object>());
+                v => JsonSerializer.Deserialize<Dictionary<string, object?>>(v, SerializerOptions) ?? new Dictionary<string, object?>());
 
 
         builder.Entity<DbBackgroundService>()
@@ -169,6 +174,9 @@ public class AppDbContext(DbContextOptions options) : IdentityDbContext(options)
                     v => JsonSerializer.Serialize(v, SerializerOptions),
                     v => JsonSerializer.Deserialize<UserSettings>(v, SerializerOptions) ?? new UserSettings());
         });
+
+        builder.Entity<DbHistoryRecord>()
+            .HasStorageParameter("fillfactor", 90);
 
         base.OnModelCreating(builder);
     }

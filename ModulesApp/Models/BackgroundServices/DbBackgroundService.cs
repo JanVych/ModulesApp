@@ -1,4 +1,5 @@
 ﻿using ModulesApp.Models.ServerTasks;
+using ModulesApp.Models.History;
 using MudBlazor;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -36,6 +37,7 @@ public class DbBackgroundService
 
     public ICollection<DbAction> Actions { get; set; } = [];
     public ICollection<DbTask> ServerTasks { get; set; } = [];
+    public DbHistorySettings? HistorySettings { get; set; }
 
     public DbBackgroundService() { }
 

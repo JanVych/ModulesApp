@@ -16,6 +16,7 @@ ModulesApp/
 │   ├── ServerTasks/        # DbTask, DbTaskNode (abstract), DbTaskLink, DbTaskPort
 │   ├── Dasboards/          # DbDashboard, DbDashboardEntity (abstract), Entities/
 │   ├── BackgroundServices/ # DbBackgroundService, service implementations
+│   ├── History/            # DbHistorySettings, DbHistoryKey, DbHistoryRecord
 │   └── ModulesPrograms/    # DbModuleProgram, firmware models
 ├── Services/
 │   ├── Data/               # Repositories (one per aggregate)
@@ -40,7 +41,7 @@ Each repository is scoped (`AddScoped`) and follows the same structure:
 - Eager loading uses `.Include()` + `.AsSplitQuery()` to avoid Cartesian product
 - Write methods call `_notifyService.Notify*Changed()` after saving
 
-Repositories: `ModuleRepository`, `DashboardRepository`, `ServerTaskRepository`, `BackgroundServiceRepository`, `ActionRepository`, `ModuleProgramRepository`
+Repositories: `ModuleRepository`, `DashboardRepository`, `ServerTaskRepository`, `BackgroundServiceRepository`, `ActionRepository`, `ModuleProgramRepository`, `HistoryRepository`
 
 ### Managers
 - `BackgroundServiceManager` — orchestrates Quartz job lifecycle (launch, pause, resume, delete)
@@ -48,6 +49,7 @@ Repositories: `ModuleRepository`, `DashboardRepository`, `ServerTaskRepository`,
 
 ### Singletons
 - `NotifyService` — registered as `AddSingleton`; exposes C# events that Blazor components subscribe to for real-time UI updates
+- `HistoryRetentionService` — daily deletion (04:00 local time) of history older than the configured retention
 
 ### Context
 - `ContextService` — scoped orchestrator; entry point for user-triggered dashboard interactions:
@@ -79,3 +81,6 @@ Runtime UI system. `DbDashboard` owns a list of `DbDashboardEntity` (abstract, p
 
 ### BackgroundServices
 Quartz-scheduled jobs. Types: `Cron`, `Http`, `Goodwe` (solar inverter), `OteElectricityDam`. Config stored in `Dictionary<string, object?> ConfigurationData`, last data in `MessageData`.
+
+### History
+Aggregated time series of selected numeric values from Modules and BackgroundServices. See [history.md](history.md).
