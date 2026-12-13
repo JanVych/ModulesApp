@@ -136,6 +136,20 @@ public class HistoryRepository
         return deleted;
     }
 
+    // Call before deleting the module, so the cascade has only a few records left to delete.
+    public async Task DeleteModuleRecordsAsync(long moduleId)
+    {
+        await using var context = await _dbContextFactory.CreateDbContextAsync();
+        await DeleteInBatchesAsync(context, x => x.HistorySettings.ModuleId == moduleId, DateTime.UtcNow);
+    }
+
+    // Call before deleting the background service, so the cascade has only a few records left to delete.
+    public async Task DeleteBackgroundServiceRecordsAsync(long backgroundServiceId)
+    {
+        await using var context = await _dbContextFactory.CreateDbContextAsync();
+        await DeleteInBatchesAsync(context, x => x.HistorySettings.BackgroundServiceId == backgroundServiceId, DateTime.UtcNow);
+    }
+
     // Deletes records older than the cutoff in batches, so a large delete does not hit the command timeout.
     // Each batch is one key and a time range, which is a plain range scan on the primary key.
     private static async Task<int> DeleteInBatchesAsync(AppDbContext context, Expression<Func<DbHistoryKey, bool>> keyFilter, DateTime cutoff, CancellationToken token = default)
