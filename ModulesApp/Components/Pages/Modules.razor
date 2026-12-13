@@ -115,7 +115,7 @@
         var result = await _dialogService.ShowAndReturnAsync(DialogType.DeleteModule);
         if (result != null && !result.Canceled)
         {
-            _moduleService.Delete(module);
+            await _moduleService.DeleteAsync(module);
         }
     }
 
