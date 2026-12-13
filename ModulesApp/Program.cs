@@ -76,6 +76,9 @@ public class Program
         //builder.Services.AddSingleton<BackgroundServiceManager>();
         builder.Services.AddSingleton<NotifyService>();
 
+        // history
+        builder.Services.AddSingleton<HistoryRetentionService>();
+
         // ApexCharts
         builder.Services.AddApexCharts(e =>
         {
@@ -122,6 +125,9 @@ public class Program
             // Launch background services
             bacgroundServiceManager.LaunchAsync().GetAwaiter().GetResult();
         }
+
+        // Start history retention cleanup
+        app.Services.GetRequiredService<HistoryRetentionService>().Start();
 
         app.Run();
     }
