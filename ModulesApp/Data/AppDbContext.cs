@@ -127,7 +127,7 @@ public class AppDbContext(DbContextOptions options) : IdentityDbContext(options)
             .Property(p => p.Data)
             .HasConversion(
                 v => JsonSerializer.Serialize(v, SerializerOptions),
-                v => JsonSerializer.Deserialize<Dictionary<string, object>>(v, SerializerOptions) ?? new Dictionary<string, object>());
+                v => JsonSerializer.Deserialize<Dictionary<string, object?>>(v, SerializerOptions) ?? new Dictionary<string, object?>());
 
 
         builder.Entity<DbBackgroundService>()
