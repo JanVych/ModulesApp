@@ -419,6 +419,96 @@ namespace ModulesApp.Migrations
                     b.ToTable("UserSettings");
                 });
 
+            modelBuilder.Entity("ModulesApp.Models.History.DbHistoryKey", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<bool>("Enabled")
+                        .HasColumnType("boolean");
+
+                    b.Property<long>("HistorySettingsId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("HistorySettingsId", "Key")
+                        .IsUnique();
+
+                    b.ToTable("HistoryKey");
+                });
+
+            modelBuilder.Entity("ModulesApp.Models.History.DbHistoryRecord", b =>
+                {
+                    b.Property<long>("HistoryKeyId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("BucketStart")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Count")
+                        .HasColumnType("integer");
+
+                    b.Property<double>("Last")
+                        .HasColumnType("double precision");
+
+                    b.Property<double>("Max")
+                        .HasColumnType("double precision");
+
+                    b.Property<double>("Min")
+                        .HasColumnType("double precision");
+
+                    b.Property<double>("Sum")
+                        .HasColumnType("double precision");
+
+                    b.HasKey("HistoryKeyId", "BucketStart");
+
+                    b.ToTable("HistoryRecord");
+
+                    b.HasAnnotation("Npgsql:StorageParameter:fillfactor", 90);
+                });
+
+            modelBuilder.Entity("ModulesApp.Models.History.DbHistorySettings", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<long?>("BackgroundServiceId")
+                        .HasColumnType("bigint");
+
+                    b.Property<bool>("Enabled")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("Interval")
+                        .HasColumnType("integer");
+
+                    b.Property<long?>("ModuleId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int?>("RetentionDays")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BackgroundServiceId")
+                        .IsUnique();
+
+                    b.HasIndex("ModuleId")
+                        .IsUnique();
+
+                    b.ToTable("HistorySettings");
+                });
+
             modelBuilder.Entity("ModulesApp.Models.ModulesPrograms.DbModuleFirmware", b =>
                 {
                     b.Property<long>("Id")
@@ -1012,6 +1102,45 @@ namespace ModulesApp.Migrations
                     b.Navigation("Module");
                 });
 
+            modelBuilder.Entity("ModulesApp.Models.History.DbHistoryKey", b =>
+                {
+                    b.HasOne("ModulesApp.Models.History.DbHistorySettings", "HistorySettings")
+                        .WithMany("Keys")
+                        .HasForeignKey("HistorySettingsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("HistorySettings");
+                });
+
+            modelBuilder.Entity("ModulesApp.Models.History.DbHistoryRecord", b =>
+                {
+                    b.HasOne("ModulesApp.Models.History.DbHistoryKey", "HistoryKey")
+                        .WithMany()
+                        .HasForeignKey("HistoryKeyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("HistoryKey");
+                });
+
+            modelBuilder.Entity("ModulesApp.Models.History.DbHistorySettings", b =>
+                {
+                    b.HasOne("ModulesApp.Models.BackgroundServices.DbBackgroundService", "BackgroundService")
+                        .WithOne("HistorySettings")
+                        .HasForeignKey("ModulesApp.Models.History.DbHistorySettings", "BackgroundServiceId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("ModulesApp.Models.DbModule", "Module")
+                        .WithOne("HistorySettings")
+                        .HasForeignKey("ModulesApp.Models.History.DbHistorySettings", "ModuleId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("BackgroundService");
+
+                    b.Navigation("Module");
+                });
+
             modelBuilder.Entity("ModulesApp.Models.ModulesPrograms.DbModuleFirmware", b =>
                 {
                     b.HasOne("ModulesApp.Models.ModulesPrograms.DbModuleIdf", "Idf")
@@ -1102,6 +1231,8 @@ namespace ModulesApp.Migrations
                 {
                     b.Navigation("Actions");
 
+                    b.Navigation("HistorySettings");
+
                     b.Navigation("ServerTasks");
                 });
 
@@ -1121,7 +1252,14 @@ namespace ModulesApp.Migrations
                 {
                     b.Navigation("Actions");
 
+                    b.Navigation("HistorySettings");
+
                     b.Navigation("ServerTasks");
+                });
+
+            modelBuilder.Entity("ModulesApp.Models.History.DbHistorySettings", b =>
+                {
+                    b.Navigation("Keys");
                 });
 
             modelBuilder.Entity("ModulesApp.Models.ModulesPrograms.DbModuleProgram", b =>
